@@ -494,6 +494,19 @@ button.btn .icon { color: inherit; }
 }
 .card__meta { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .card__date { font-size: var(--fs-caption); color: var(--ink-muted); }
+/* Лічильник переглядів (заповнює main.js, розділ 11). Іде одразу за датою;
+   у вузькій картці переноситься на новий рядок і стає під рубрикою. */
+.card__views {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--fs-caption);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.card__views[hidden] { display: none; }
+.card__views .icon { flex: none; opacity: 0.8; }
 .card__title { font-size: 1.125rem; }
 .card__excerpt { font-size: 0.9375rem; color: var(--ink-muted); flex: 1; }
 .card__more {

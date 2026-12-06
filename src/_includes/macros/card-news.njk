@@ -16,6 +16,8 @@
       <div class="card__meta">
         <span class="badge">{{ post.data.category }}</span>
         <time class="card__date" datetime="{{ post.date | dateISO }}">{{ post.date | dateUA }}</time>
+        {# Заповнює main.js (розділ 11); без даних лічильник лишається прихованим #}
+        <span class="card__views" data-views="{{ post.url }}" hidden>{{ icon("eye", 15) }}<span></span></span>
       </div>
       <h3 class="card__title">{{ post.data.title }}</h3>
       <p class="card__excerpt">{{ post.data.excerpt }}</p>

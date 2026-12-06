@@ -2,7 +2,7 @@
    main.js — єдиний JS-бандл сайту (vanilla, без залежностей)
    Мобільне меню · версія для слабозорих · тінь хедера ·
    поява секцій · копіювання адреси · lightbox · валідація форми ·
-   пошук новин
+   пошук новин · відео · лічильник переглядів
    ============================================================ */
 (function () {
   "use strict";
@@ -503,6 +503,7 @@
               '<div class="card__meta">' +
                 (item.category ? '<span class="badge">' + newsEscapeHtml(item.category) + "</span>" : "") +
                 '<time class="card__date" datetime="' + item.date + '">' + newsDateUA(item.date) + "</time>" +
+                '<span class="card__views" data-views="' + newsEscapeHtml(item.url) + '" hidden>' + VIEWS_EYE_ICON + "<span></span></span>" +
               "</div>" +
               '<h3 class="card__title">' + newsHighlight(item.title, terms) + "</h3>" +
               '<p class="card__excerpt">' + newsHighlight(item.excerpt, terms) + "</p>" +
@@ -549,6 +550,7 @@
 
       if (matches.length && newsResultsGrid) {
         newsResultsGrid.innerHTML = matches.map(function (item) { return newsRenderCard(item, terms); }).join("");
+        fillViewCounters(newsResultsGrid);
         newsResultsGrid.hidden = false;
         if (newsResultsEmpty) newsResultsEmpty.hidden = true;
       } else {
@@ -651,4 +653,95 @@
       frame.classList.add("is-playing");
     });
   });
+
+  /* ---------- 11. Лічильник переглядів ----------
+     Дві незалежні частини:
+     а) після відкриття сторінки надсилаємо її адресу воркеру
+        (tools/stats-worker) — лише адресу, без cookies та ідентифікаторів;
+     б) на картках новин показуємо загальну кількість переглядів.
+     Адреса воркера приходить із <meta name="pulse-endpoint"> (base.njk).
+     Немає мета-тегу чи воркер недоступний — сайт працює як раніше,
+     лічильники просто лишаються прихованими. */
+  var pulseMeta = document.querySelector('meta[name="pulse-endpoint"]');
+  var pulseEndpoint = pulseMeta ? String(pulseMeta.content || "").replace(/\/+$/, "") : "";
+  var pulseSiteOrigin = pulseMeta
+    ? String(pulseMeta.getAttribute("data-site-origin") || "").replace(/\/+$/, "")
+    : "";
+
+  // Та сама іконка, що й icons/eye.svg (картки з пошуку малюються в JS)
+  var VIEWS_EYE_ICON =
+    '<svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+  // 1 перегляд · 2–4 перегляди · 5+ переглядів (11–14 — завжди «переглядів»)
+  function viewsWord(n) {
+    var mod10 = n % 10;
+    var mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return "перегляд";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "перегляди";
+    return "переглядів";
+  }
+
+  // 11а. Надсилаємо перегляд. Лише з основного домену (не з localhost),
+  // не з автоматизованих браузерів і не частіше одного разу на сторінку
+  // за сеанс вкладки — оновлення сторінки не «накручує» лічильник.
+  if (pulseEndpoint && window.location.origin === pulseSiteOrigin && !navigator.webdriver) {
+    var pulsePath = window.location.pathname;
+    var pulseSeen = false;
+    try {
+      pulseSeen = sessionStorage.getItem("pulse:" + pulsePath) === "1";
+      sessionStorage.setItem("pulse:" + pulsePath, "1");
+    } catch (e) {}
+
+    if (!pulseSeen) {
+      var pulseSent = false;
+      try {
+        // sendBeacon не затримує перехід на іншу сторінку й не блокується
+        // закриттям вкладки. Тіло — звичайний текст, тож без preflight-запиту.
+        if (navigator.sendBeacon) pulseSent = navigator.sendBeacon(pulseEndpoint + "/p", pulsePath);
+      } catch (e) {}
+      if (!pulseSent && window.fetch) {
+        fetch(pulseEndpoint + "/p", { method: "POST", body: pulsePath, keepalive: true })
+          .catch(function () {});
+      }
+    }
+  }
+
+  // 11б. Лічильники на картках. Один запит на сторінку; проміс кешуємо,
+  // щоб картки з пошуку не робили повторного запиту.
+  var viewsPromise = null;
+  function loadViews() {
+    if (!viewsPromise) {
+      viewsPromise = fetch(pulseEndpoint + "/n")
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .catch(function () {
+          viewsPromise = null;
+          return null;
+        });
+    }
+    return viewsPromise;
+  }
+
+  function fillViewCounters(root) {
+    if (!pulseEndpoint || !window.fetch) return;
+    var els = (root || document).querySelectorAll("[data-views]");
+    if (!els.length) return;
+
+    loadViews().then(function (counts) {
+      if (!counts) return;
+      els.forEach(function (el) {
+        var n = Number(counts[el.getAttribute("data-views")]) || 0;
+        if (n < 1) return; // нуль не показуємо: «0 переглядів» виглядає як збій
+        var label = el.lastElementChild;
+        if (label) label.textContent = n.toLocaleString("uk-UA") + " " + viewsWord(n);
+        el.hidden = false;
+      });
+    });
+  }
+
+  fillViewCounters(document);
 })();

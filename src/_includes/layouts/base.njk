@@ -16,6 +16,10 @@
   <meta property="og:image" content="{{ (cover or '/assets/img/emblema.png') | absoluteUrl(site.url) }}">
   <link rel="icon" type="image/png" href="/assets/img/favicon.png">
   <link rel="apple-touch-icon" href="/assets/img/emblema-320.png">
+  {# Лічильник переглядів (tools/stats-worker). main.js читає адресу звідси
+     й надсилає перегляд лише з основного домену — локальний `npm run dev`
+     статистику не псує. Файл _data/pulse.json адмінпанель не редагує. #}
+  {% if pulse.endpoint %}<meta name="pulse-endpoint" content="{{ pulse.endpoint }}" data-site-origin="{{ site.url }}">{% endif %}
 
   {# Запобігання FOUC: клас версії для слабозорих застосовується до першого рендеру #}
   <script>

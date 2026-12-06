@@ -221,6 +221,30 @@
     }
     .note svg { flex: none; color: var(--accent-warm); margin-top: 1px; }
 
+    /* Посилання на статистику — поверх інтерфейсу Decap, зʼявляється після входу.
+       Decap не має місця для власних пунктів меню, тому окрема кнопка в куті. */
+    .stats-link {
+      position: fixed;
+      left: 1rem;
+      bottom: 1rem;
+      z-index: 9998;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      background: var(--brand-fill);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.875rem;
+      text-decoration: none;
+      box-shadow: 0 8px 24px -12px rgb(68 51 52 / 0.55);
+    }
+    .stats-link:hover { background: var(--brand-fill-hover); }
+    .stats-link:focus-visible { outline: 3px solid var(--brand-fill); outline-offset: 3px; }
+    .stats-link[hidden] { display: none; }
+
     /* Поява: спокійна, з невеликим зсувом по черзі */
     @media (prefers-reduced-motion: no-preference) {
       .card > * { animation: rise 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
@@ -285,16 +309,37 @@
     </main>
   </div>
 
+  <a class="stats-link" id="stats-link" href="/panel-8f2k/stats.html" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17V11M13 17V7M18 17v-4"/></svg>
+    Статистика
+  </a>
+
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
   <script>
     (function () {
       var gate = document.getElementById("gate");
       var btn = document.getElementById("gate-btn");
 
+      var statsLink = document.getElementById("stats-link");
+
       function openCMS() {
         gate.hidden = true;
         document.body.style.background = "";
       }
+
+      // Кнопку «Статистика» показуємо лише тоді, коли модератор увійшов:
+      // без токена сторінка статистики однаково попросить спершу увійти.
+      // Перевіряємо збережений Decap-сеанс раз на кілька секунд — так кнопка
+      // сама зʼявляється після входу й зникає після виходу, не покладаючись
+      // на події Decap (список його подій змінюється між версіями).
+      function syncStatsLink() {
+        if (!statsLink) return;
+        var loggedIn = false;
+        try { loggedIn = Boolean(localStorage.getItem("decap-cms-user")); } catch (e) {}
+        statsLink.hidden = !loggedIn;
+      }
+      syncStatsLink();
+      setInterval(syncStatsLink, 3000);
 
       /**
        * Кнопка Decap на його власному екрані входу. Вона лежить під нашим

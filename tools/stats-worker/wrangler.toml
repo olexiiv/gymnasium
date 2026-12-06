@@ -1,0 +1,32 @@
+# Конфігурація Cloudflare Worker — лічильник переглядів сайту.
+#
+# Розгортання (один раз; повна інструкція — README.md поруч):
+#   cd tools/stats-worker
+#   npx wrangler login
+#   npx wrangler d1 create gymnasium-pulse          # → скопіюйте database_id нижче
+#   npx wrangler d1 execute gymnasium-pulse --remote --file=schema.sql
+#   npx wrangler deploy
+#
+# Назва без слів «stats», «counter», «analytics» — навмисно: блокувальники
+# реклами відсікають такі адреси, і частина переглядів губилася б.
+# Секретів у цього воркера немає: усе нижче можна тримати в git.
+
+name = "gymnasium-pulse"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Звідки приймаємо перегляди та звідки дозволено читати лічильники.
+# localhost:8080 — для `npm run dev`; на живий лічильник він не пише,
+# бо main.js надсилає перегляди лише з основного домену.
+ALLOWED_ORIGINS = "https://andriivka-school.zp.ua,http://localhost:8080"
+
+# Репозиторій сайту. Звіт бачить лише той, хто має в ньому право запису —
+# тобто ті самі люди, що й адмінпанель.
+GITHUB_REPO = "olexiiv/gymnasium"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gymnasium-pulse"
+# ← вставте сюди database_id, який видасть `wrangler d1 create`
+database_id = "4367475e-6b01-4956-934c-ea8c17369092"
