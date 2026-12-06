@@ -28,5 +28,5 @@ GITHUB_REPO = "olexiiv/gymnasium"
 [[d1_databases]]
 binding = "DB"
 database_name = "gymnasium-pulse"
-# ← вставте сюди database_id, який видасть `wrangler d1 create`
+# Ідентифікатор бази з `wrangler d1 list` (не секрет)
 database_id = "4367475e-6b01-4956-934c-ea8c17369092"
