@@ -503,7 +503,9 @@
               '<div class="card__meta">' +
                 (item.category ? '<span class="badge">' + newsEscapeHtml(item.category) + "</span>" : "") +
                 '<time class="card__date" datetime="' + item.date + '">' + newsDateUA(item.date) + "</time>" +
-                '<span class="card__views" data-views="' + newsEscapeHtml(item.url) + '" hidden>' + VIEWS_EYE_ICON + "<span></span></span>" +
+                (pulseShowViews
+                  ? '<span class="card__views" data-views="' + newsEscapeHtml(item.url) + '" hidden>' + VIEWS_EYE_ICON + "<span></span></span>"
+                  : "") +
               "</div>" +
               '<h3 class="card__title">' + newsHighlight(item.title, terms) + "</h3>" +
               '<p class="card__excerpt">' + newsHighlight(item.excerpt, terms) + "</p>" +
@@ -667,6 +669,9 @@
   var pulseSiteOrigin = pulseMeta
     ? String(pulseMeta.getAttribute("data-site-origin") || "").replace(/\/+$/, "")
     : "";
+  // Чи показувати цифри на картках (Налаштування → Лічильник переглядів).
+  // Перегляди надсилаються незалежно від цього — статистика не переривається.
+  var pulseShowViews = Boolean(pulseMeta && pulseMeta.hasAttribute("data-show-views"));
 
   // Та сама іконка, що й icons/eye.svg (картки з пошуку малюються в JS)
   var VIEWS_EYE_ICON =
@@ -727,7 +732,7 @@
   }
 
   function fillViewCounters(root) {
-    if (!pulseEndpoint || !window.fetch) return;
+    if (!pulseEndpoint || !pulseShowViews || !window.fetch) return;
     var els = (root || document).querySelectorAll("[data-views]");
     if (!els.length) return;
 

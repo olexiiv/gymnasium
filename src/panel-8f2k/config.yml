@@ -813,6 +813,19 @@ collections:
           - { name: bellsNote, widget: hidden }
           - { name: bells, widget: hidden }
 
+      - name: pulse
+        label: "Лічильник переглядів"
+        file: "src/_data/pulse.json"
+        # Окремий файл, а не site.json: site.json редагують два пункти панелі,
+        # і нове поле довелося б дублювати як hidden. Тут — лише перемикач.
+        fields:
+          - name: showOnCards
+            label: "Показувати кількість переглядів на картках новин"
+            hint: "Вимкнено — відвідувачі не бачать цифр, але перегляди рахуються далі, і повна статистика лишається доступною в адмінпанелі (кнопка «Статистика»). Зміна зʼявиться на сайті за 2–3 хвилини, після оновлення сайту."
+            widget: boolean
+            default: false
+          - { name: endpoint, widget: hidden }
+
       - name: transparency
         label: "Прозорість: розділи й факти"
         file: "src/_data/transparency.json"

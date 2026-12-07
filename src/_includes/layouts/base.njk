@@ -18,8 +18,8 @@
   <link rel="apple-touch-icon" href="/assets/img/emblema-320.png">
   {# Лічильник переглядів (tools/stats-worker). main.js читає адресу звідси
      й надсилає перегляд лише з основного домену — локальний `npm run dev`
-     статистику не псує. Файл _data/pulse.json адмінпанель не редагує. #}
-  {% if pulse.endpoint %}<meta name="pulse-endpoint" content="{{ pulse.endpoint }}" data-site-origin="{{ site.url }}">{% endif %}
+     статистику не псує. data-show-views — чи показувати цифри на картках (перемикач у панелі). #}
+  {% if pulse.endpoint %}<meta name="pulse-endpoint" content="{{ pulse.endpoint }}" data-site-origin="{{ site.url }}"{% if pulse.showOnCards %} data-show-views{% endif %}>{% endif %}
 
   {# Запобігання FOUC: клас версії для слабозорих застосовується до першого рендеру #}
   <script>
