@@ -23,8 +23,13 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addWatchTarget("src/assets/css/");
 
   // ---------- Колекції (сумісні з Decap CMS: 1 папка = 1 колекція) ----------
+  // Найновіші — першими. За однакової дати новина категорії «Памʼять» стоїть
+  // вище за інші новини того самого дня.
+  const isMemorial = (post) => (post.data.category === "Памʼять" ? 1 : 0);
+  const byNewsOrder = (a, b) => b.date - a.date || isMemorial(b) - isMemorial(a);
+
   eleventyConfig.addCollection("news", (api) =>
-    api.getFilteredByGlob("src/content/news/*.md").sort((a, b) => b.date - a.date)
+    api.getFilteredByGlob("src/content/news/*.md").sort(byNewsOrder)
   );
   eleventyConfig.addCollection("teachers", (api) =>
     api.getFilteredByGlob("src/content/teachers/*.md").sort((a, b) =>
@@ -154,7 +159,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addCollection("newsArchive", (api) => {
     const all = api
       .getFilteredByGlob("src/content/news/*.md")
-      .sort((a, b) => b.date - a.date);
+      .sort(byNewsOrder);
 
     // Рубрики — у порядку появи, тобто від найсвіжішої новини.
     const byCategory = new Map();

@@ -12,7 +12,8 @@
       {% else %}
         <div class="card__placeholder">{{ icon("leaf", 36) }}<span class="card__placeholder-note">[ФОТО: {{ post.data.title }}]</span></div>
       {% endif %}
-      <span class="newslead__flag">Свіже</span>
+      {# На новинах-некрологах позначка «Свіже» недоречна #}
+      {% if post.data.category != "Памʼять" %}<span class="newslead__flag">Свіже</span>{% endif %}
     </div>
     <div class="newslead__body">
       <div class="card__meta">
